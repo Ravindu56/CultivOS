@@ -16,18 +16,10 @@ Closes #
 ## Service(s) Affected
 
 - [ ] identity-service
-- [ ] field-registry-service
+- [ ] field-service
 - [ ] ai-crop-service
 - [ ] cultivation-service
-- [ ] resource-service
 - [ ] marketplace-service
-- [ ] notification-service
-- [ ] payment-service
-- [ ] gis-service
-- [ ] reporting-service
-- [ ] user-profile-service
-- [ ] admin-service
-- [ ] mobile-app
 - [ ] web-portal
 - [ ] infra / CI
 
@@ -35,7 +27,7 @@ Closes #
 
 - [ ] Unit test coverage ≥ 80%
 - [ ] All CI checks pass (build, test, lint, Docker)
-- [ ] API changes reflected in OpenAPI spec
+- [ ] Spec, API contract or decision record updated in CultivOS-Spec, and linked here (if affected)
 - [ ] No secrets or credentials in code
 - [ ] Linked issue updated / closed
 

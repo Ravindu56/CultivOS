@@ -32,35 +32,14 @@ jobs:
             identity-service:
               - 'services/identity-service/**'
               - '.github/workflows/ci-java-services.yml'
-            field-registry-service:
-              - 'services/field-registry-service/**'
+            field-service:
+              - 'services/field-service/**'
               - '.github/workflows/ci-java-services.yml'
             cultivation-service:
               - 'services/cultivation-service/**'
               - '.github/workflows/ci-java-services.yml'
-            resource-service:
-              - 'services/resource-service/**'
-              - '.github/workflows/ci-java-services.yml'
             marketplace-service:
               - 'services/marketplace-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            notification-service:
-              - 'services/notification-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            payment-service:
-              - 'services/payment-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            gis-service:
-              - 'services/gis-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            reporting-service:
-              - 'services/reporting-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            user-profile-service:
-              - 'services/user-profile-service/**'
-              - '.github/workflows/ci-java-services.yml'
-            admin-service:
-              - 'services/admin-service/**'
               - '.github/workflows/ci-java-services.yml'
 
   build-test-matrix:

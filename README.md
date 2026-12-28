@@ -29,32 +29,26 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 | Data storage | PostgreSQL 17+ · Redis 7 · MinIO | — | ✅ Defined in `docker-compose.dev.yml` |
 | Search & analytics | OpenSearch 3.x | — | 📋 Planned (Phase 2) |
 | Observability | OpenTelemetry · Prometheus · Grafana | Jaeger | 🚧 OTel collector in compose; Prometheus and Grafana planned |
-| Mobile app | Flutter | — | 📋 Planned (placeholder directory) |
+| Mobile app | Flutter | — | 📋 Planned, in a separate repository |
 | Web portal | React.js + TypeScript | — | 📋 Planned (placeholder directory) |
 | Deployment | Kubernetes · Helm · ArgoCD | — | 📋 Planned (`infra/helm` and `infra/k8s` are placeholders) |
 | CI | GitHub Actions | — | ✅ Java and Python workflows present |
 
-Decisions are recorded in [docs/adr](docs/adr) (ADR-001 to ADR-005 cover WSO2 IS, WSO2 APIM, Kafka KRaft, OpenSearch, and WSO2 Micro Integrator).
+Specifications, API contracts and decision records live in [CultivOS-Spec](https://github.com/Ravindu56/CultivOS-Spec).
 
 ---
 
-## Microservices & Local Ports
+## Services & Local Ports
 
-| # | Service | Port | Stack | Status |
+| Service | Port | Modules | Stack | Status |
 |---|---|---|---|---|
-| — | api-gateway | 8000 | WSO2 APIM (fallback: Spring Cloud Gateway) | 📋 Planned |
-| 1 | identity-service | 8081 | Spring Boot | 🚧 Register, login, refresh, JWT filter, RBAC, Flyway with 8 role seeds. Moving to WSO2 IS |
-| 2 | field-registry-service | 8082 | Spring Boot + PostGIS | 📋 Planned |
-| 3 | ai-crop-service | 8083 | Python FastAPI | 🚧 Scaffold |
-| 4 | cultivation-service | 8084 | Spring Boot | 📋 Planned |
-| 5 | resource-service | 8085 | Spring Boot | 📋 Planned |
-| 6 | marketplace-service | 8086 | Spring Boot + OpenSearch | 📋 Planned |
-| 7 | notification-service | 8087 | Spring Boot | 📋 Planned |
-| 8 | payment-service | 8088 | Spring Boot | 📋 Planned |
-| 9 | gis-service | 8089 | Spring Boot + GeoServer | 📋 Planned |
-| 10 | reporting-service | 8090 | Spring Boot | 📋 Planned |
-| 11 | user-profile-service | 8091 | Spring Boot | 📋 Planned |
-| 12 | admin-service | 8092 | Spring Boot | 📋 Planned |
+| identity-service | 8081 | identity, profile, admin | Spring Boot | 🚧 Register, login, refresh, JWT filter, RBAC, Flyway with 8 role seeds. Moving to WSO2 IS |
+| field-service | 8082 | registry, gis | Spring Boot + PostGIS | 📋 Planned |
+| ai-crop-service | 8083 | recommendation | Python FastAPI | 🚧 Scaffold |
+| cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 📋 Planned |
+| marketplace-service | 8085 | market, payment | Spring Boot | 📋 Planned (Phase 2) |
+
+Port 8000 is reserved for the API gateway (WSO2 APIM, Phase 2). Reporting has no service until Phase 3.
 
 ---
 
@@ -62,8 +56,8 @@ Decisions are recorded in [docs/adr](docs/adr) (ADR-001 to ADR-005 cover WSO2 IS
 
 | Phase | Scope | Key components |
 |---|---|---|
-| Phase 1 | Core registration + AI recommendations | WSO2 IS, identity, field registry, AI crop service, Kafka, PostGIS |
-| Phase 2 | Marketplace + GIS | WSO2 APIM, marketplace, payments, GIS, GeoServer, OpenSearch |
+| Phase 1 | Registration, fields, AI recommendations, cultivation tracking, notifications | WSO2 IS, identity, field, AI crop, cultivation, Kafka, PostGIS |
+| Phase 2 | Marketplace, payments, GIS, inputs | WSO2 APIM, marketplace, GeoServer, OpenSearch |
 | Phase 3 | Advanced analytics + full AI | WSO2 Micro Integrator (CROPIX), MLflow + Triton, reporting, dashboards |
 
 ---
@@ -71,15 +65,13 @@ Decisions are recorded in [docs/adr](docs/adr) (ADR-001 to ADR-005 cover WSO2 IS
 ## Repository Layout (Monorepo)
 
 ```
-services/          12 backend microservices (11 Spring Boot + 1 FastAPI)
-apps/mobile-app    Flutter app (placeholder)
+services/          5 backend services (4 Spring Boot + 1 FastAPI)
 apps/web-portal    React.js + TypeScript portal (placeholder)
 infra/db           PostgreSQL init scripts
 infra/otel         OpenTelemetry collector config
 infra/helm         Helm charts (placeholder)
 infra/k8s          Kubernetes manifests (placeholder)
-docs/adr           Architecture Decision Records
-docs/api           API specs (placeholder)
+docs/              Developer setup guide
 .github/           CI workflows, issue & PR templates
 ```
 

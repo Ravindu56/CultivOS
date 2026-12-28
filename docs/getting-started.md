@@ -31,7 +31,7 @@ Every service belongs to a profile, so Compose starts nothing without one.
 | Kafka | `localhost:9092` | None |
 | Kafka UI | http://localhost:8080 | None |
 | RustFS (S3 API) | http://localhost:9000 | `cultivos` / `cultivos_dev` |
-| RustFS console | http://localhost:9001 | Same as the S3 API |
+| RustFS console | http://localhost:9001/rustfs/console/ | Same as the S3 API |
 | WSO2 Identity Server | https://localhost:9443/console | `admin` / `admin` |
 
 These logins are for local development only. WSO2 Identity Server uses a self-signed certificate, so the browser shows a warning. It is not configured for CultivOS yet.

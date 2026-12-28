@@ -121,6 +121,12 @@ Its tests start their own PostGIS and Kafka containers, so they need Docker but 
 
 cultivation-service starts the same way from `services/cultivation-service`. It reads fields from field-service, so start field-service too, or saving a plan returns 503. It follows `field.changed` and `field.deleted`. An event that fails five times goes to `field.changed.dlt` or `field.deleted.dlt`.
 
+Planting totals are calculated once a day at 02:00 Sri Lanka time, or soon after the service starts if it was off. During development, calculate them at once with this command. The service can keep running:
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.arguments=run-totals
+```
+
 identity-service starts the same way from `services/identity-service`, but still needs its own signing keys until #31.
 
 ## Service Ports

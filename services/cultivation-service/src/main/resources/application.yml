@@ -1,0 +1,54 @@
+# Defaults are for local development only. Override secrets and addresses with environment variables.
+
+server:
+  port: 8084
+
+spring:
+  application:
+    name: cultivation-service
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cultivos_cultivation}
+    username: ${DB_USERNAME:cultivos}
+    password: ${DB_PASSWORD:cultivos_dev}
+    hikari:
+      connection-timeout: 2000 # Answer 503 quickly when the database is down
+
+  flyway:
+    default-schema: cultivation
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: cultivation-service
+      auto-offset-reset: earliest
+    producer:
+      acks: all
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The issuer is the address in the token. The key address can differ inside containers.
+          issuer-uri: ${JWT_ISSUER:http://localhost:8180/realms/cultivos}
+          jwk-set-uri: ${JWT_KEYS_URL:http://localhost:8180/realms/cultivos/protocol/openid-connect/certs}
+          audiences: ${JWT_AUDIENCE:cultivos-api}
+
+  jackson:
+    default-property-inclusion: non_null
+    deserialization:
+      fail-on-numbers-for-enums: true
+      accept-float-as-int: false
+
+field-service:
+  url: ${FIELD_SERVICE_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

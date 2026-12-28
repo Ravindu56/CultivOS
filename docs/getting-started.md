@@ -119,6 +119,8 @@ Its tests start their own PostGIS and Kafka containers, so they need Docker but 
 ./mvnw verify
 ```
 
+cultivation-service starts the same way from `services/cultivation-service`. It reads fields from field-service, so start field-service too, or saving a plan returns 503. It follows `field.changed` and `field.deleted`. An event that fails five times goes to `field.changed.dlt` or `field.deleted.dlt`.
+
 identity-service starts the same way from `services/identity-service`, but still needs its own signing keys until #31.
 
 ## Service Ports

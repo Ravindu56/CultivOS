@@ -45,7 +45,7 @@ Specifications, API contracts and decision records live in [CultivOS-Spec](https
 | identity-service | 8081 | identity, profile, admin | Spring Boot | 🚧 Register, login, refresh, JWT filter, RBAC, Flyway with 8 role seeds. Moving to WSO2 IS |
 | field-service | 8082 | registry, gis | Spring Boot + PostGIS | 🚧 Fields, soil records, reference areas and field events. Officer view comes in Slice 2 |
 | ai-crop-service | 8083 | recommendation | Python FastAPI | 🚧 Scaffold |
-| cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 📋 Planned |
+| cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 🚧 Crop history and planting plans. Planting totals are next |
 | marketplace-service | 8085 | market, payment | Spring Boot | 📋 Planned (Phase 2) |
 
 Port 8000 is a plain NGINX edge proxy, which WSO2 API Manager can replace in Phase 2. Reporting has no service until Phase 3.

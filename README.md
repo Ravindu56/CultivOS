@@ -29,7 +29,7 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 | Data storage | PostgreSQL 17+ · Redis 7 · MinIO | — | ✅ Defined in `docker-compose.dev.yml` |
 | Search & analytics | OpenSearch 3.x | — | 📋 Planned (Phase 2) |
 | Observability | OpenTelemetry · Prometheus · Grafana | Jaeger | 🚧 OTel collector in compose; Prometheus and Grafana planned |
-| Mobile app | Flutter | — | 📋 Planned (placeholder directory) |
+| Mobile app | Flutter | — | 📋 Planned, in a separate repository |
 | Web portal | React.js + TypeScript | — | 📋 Planned (placeholder directory) |
 | Deployment | Kubernetes · Helm · ArgoCD | — | 📋 Planned (`infra/helm` and `infra/k8s` are placeholders) |
 | CI | GitHub Actions | — | ✅ Java and Python workflows present |
@@ -66,7 +66,6 @@ Port 8000 is reserved for the API gateway (WSO2 APIM, Phase 2). Reporting has no
 
 ```
 services/          5 backend services (4 Spring Boot + 1 FastAPI)
-apps/mobile-app    Flutter app (placeholder)
 apps/web-portal    React.js + TypeScript portal (placeholder)
 infra/db           PostgreSQL init scripts
 infra/otel         OpenTelemetry collector config

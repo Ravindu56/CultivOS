@@ -5,7 +5,6 @@
 - Java 21 (Temurin recommended)
 - Python 3.11+
 - Docker Engine + Compose v2
-- Flutter 3.x
 - Node.js 20+
 - Git + GitHub CLI (`gh`)
 

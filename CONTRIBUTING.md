@@ -48,4 +48,3 @@ Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `perf`, `ci`
 - **Java**: Google Java Style Guide (Checkstyle)
 - **Python**: PEP 8 via Ruff
 - **TypeScript**: ESLint + Prettier
-- **Dart/Flutter**: `flutter analyze`

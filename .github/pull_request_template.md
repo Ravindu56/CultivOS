@@ -20,7 +20,6 @@ Closes #
 - [ ] ai-crop-service
 - [ ] cultivation-service
 - [ ] marketplace-service
-- [ ] mobile-app
 - [ ] web-portal
 - [ ] infra / CI
 

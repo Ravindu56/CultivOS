@@ -16,7 +16,7 @@ release/*     ← release/v1.0.0
 feat(identity): add JWT refresh token endpoint
 fix(ai-crop): handle null soil pH values
 chore(ci): update GitHub Actions to v4
-docs(api): add field-registry OpenAPI spec
+docs(setup): explain how to reset the dev database
 test(marketplace): add unit tests for bid service
 refactor(gis): extract PostGIS query builder
 ```
@@ -37,7 +37,7 @@ Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `perf`, `ci`
 
 - [ ] Unit test coverage ≥ 80%
 - [ ] All CI checks pass
-- [ ] API changes reflected in OpenAPI spec
+- [ ] Requirement, API and architecture changes made in [CultivOS-Spec](https://github.com/Ravindu56/CultivOS-Spec) and linked from the PR
 - [ ] Docker image builds successfully
 - [ ] No secrets committed
 - [ ] PR reviewed and approved
@@ -48,4 +48,3 @@ Types: `feat`, `fix`, `chore`, `docs`, `test`, `refactor`, `perf`, `ci`
 - **Java**: Google Java Style Guide (Checkstyle)
 - **Python**: PEP 8 via Ruff
 - **TypeScript**: ESLint + Prettier
-- **Dart/Flutter**: `flutter analyze`

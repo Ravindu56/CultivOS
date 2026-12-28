@@ -19,12 +19,6 @@ build/
 .mypy_cache/
 .ruff_cache/
 
-# Flutter / Dart
-apps/mobile-app/.dart_tool/
-apps/mobile-app/.flutter-plugins
-apps/mobile-app/.flutter-plugins-dependencies
-apps/mobile-app/build/
-
 # Node / React
 apps/web-portal/node_modules/
 apps/web-portal/dist/

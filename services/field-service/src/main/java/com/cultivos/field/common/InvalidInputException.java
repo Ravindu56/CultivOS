@@ -1,0 +1,16 @@
+package com.cultivos.field.common;
+
+/** Input that breaks a rule which bean validation cannot check. Becomes a 400. */
+public class InvalidInputException extends RuntimeException {
+
+    private final String field;
+
+    public InvalidInputException(String field, String message) {
+        super(message);
+        this.field = field;
+    }
+
+    public String getField() {
+        return field;
+    }
+}

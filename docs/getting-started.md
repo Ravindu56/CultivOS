@@ -101,9 +101,23 @@ docker compose -f docker-compose.dev.yml --profile core --profile keycloak down
 ### 3. Run a service
 
 ```bash
-cd services/identity-service
+cd services/field-service
 ./mvnw spring-boot:run
 ```
+
+field-service creates its tables and loads invented areas when it starts. Put an `access_token` from [Test users and tokens](#test-users-and-tokens) in `TOKEN` and go through the edge proxy:
+
+```bash
+curl -s "http://localhost:8000/api/v1/areas?type=DISTRICT" -H "Authorization: Bearer $TOKEN"
+```
+
+Its tests start their own PostGIS container, so they need Docker but not the development stack:
+
+```bash
+./mvnw verify
+```
+
+identity-service starts the same way from `services/identity-service`, but still needs its own signing keys until #31.
 
 ## Service Ports
 

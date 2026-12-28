@@ -1,0 +1,328 @@
+# Copy of api/field-service.yaml in CultivOS-Spec at commit dee2e35. Do not edit here; copy it again after a change.
+openapi: 3.0.3
+info:
+  title: CultivOS field-service
+  version: 1.1.0
+  description: Fields and soil records. A farmer gets 404 for anything they do not own.
+servers:
+  - url: http://localhost:8082/api/v1
+security:
+  - bearer: []
+paths:
+  /fields:
+    get:
+      operationId: listFields
+      summary: List the farmer's fields, newest first
+      parameters:
+        - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: One page of fields
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Field'}
+                  total: {type: integer}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      operationId: createField
+      summary: Add a field
+      description: The client creates the ID, so sending the same request again is safe.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  required: [id]
+                  properties:
+                    id: {type: string, format: uuid}
+                - $ref: '#/components/schemas/FieldInput'
+      responses:
+        '200':
+          description: The farmer already created this field with the same content
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Field'}
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Field'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409':
+          description: The ID is already used with different content
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+  /fields/{fieldId}:
+    parameters:
+      - $ref: '#/components/parameters/FieldId'
+    get:
+      operationId: getField
+      summary: Get a field with its latest soil record
+      responses:
+        '200':
+          description: The field
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Field'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+    put:
+      operationId: updateField
+      summary: Replace a field's details
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - type: object
+                  required: [version]
+                  properties:
+                    version: {type: integer, description: Version the client last read}
+                - $ref: '#/components/schemas/FieldInput'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Field'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409':
+          description: The field changed after the client read it
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    delete:
+      operationId: deleteField
+      summary: Delete a field and everything recorded for it
+      responses:
+        '204': {description: Deleted}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /fields/{fieldId}/soil-records:
+    parameters:
+      - $ref: '#/components/parameters/FieldId'
+    post:
+      operationId: addSoilRecord
+      summary: Add a soil record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/SoilRecordInput'}
+      responses:
+        '201':
+          description: Added
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SoilRecord'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /areas:
+    get:
+      operationId: listAreas
+      summary: List reference areas
+      parameters:
+        - {name: Accept-Language, in: header, schema: {type: string, enum: [en, si, ta], default: en}}
+        - {name: type, in: query, required: true, schema: {$ref: '#/components/schemas/AreaType'}}
+        - {name: parentId, in: query, description: Limit to one parent area, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Matching areas in name order
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Area'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /officer-fields:
+    get:
+      tags: [Slice 2]
+      operationId: listOfficerFields
+      summary: List fields in one of my areas
+      parameters:
+        - {name: areaId, in: query, required: true, description: Assigned ARPA division or tank or scheme, schema: {type: string, format: uuid}}
+        - {name: cursor, in: query, required: false, description: From the previous page, schema: {type: string}}
+      responses:
+        '200':
+          description: Up to 100 fields, without owner details
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficerFieldPage'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+  /officer-fields/{fieldId}:
+    parameters:
+      - {name: fieldId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [Slice 2]
+      operationId: getOfficerField
+      summary: Open one field in my areas
+      description: Each call is recorded.
+      responses:
+        '200':
+          description: Field without owner details
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OfficerField'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    FieldId: {name: fieldId, in: path, required: true, schema: {type: string, format: uuid}}
+  responses:
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    AreaType: {type: string, enum: [DISTRICT, AGRARIAN_AREA, ARPA_DIVISION, WATER_AREA]}
+    Area:
+      type: object
+      required: [id, type, name]
+      properties:
+        id: {type: string, format: uuid}
+        type: {$ref: '#/components/schemas/AreaType'}
+        name: {type: string, description: In the Accept-Language language when available}
+        parentId: {type: string, format: uuid, description: "Agrarian area for an ARPA division, otherwise the district; left out for a district"}
+    Polygon:
+      type: object
+      description: GeoJSON polygon with one closed ring. The first and last positions are equal.
+      required: [type, coordinates]
+      properties:
+        type: {type: string, enum: [Polygon]}
+        coordinates:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: array
+            minItems: 4
+            maxItems: 201
+            items:
+              type: array
+              description: Longitude, then latitude
+              minItems: 2
+              maxItems: 2
+              items: {type: number}
+    FieldInput:
+      type: object
+      required: [name, boundary, landType, climaticZone, waterSource, districtId, agrarianAreaId]
+      properties:
+        name: {type: string, minLength: 1, maxLength: 80}
+        boundary: {$ref: '#/components/schemas/Polygon'}
+        climaticZone: {type: string, enum: [WET, INTERMEDIATE, DRY]}
+        landType: {type: string, enum: [PADDY_LAND, HIGHLAND]}
+        waterSource: {type: string, enum: [RAIN, MAJOR_SCHEME, TANK_OR_ANICUT, WELL_OR_PUMP]}
+        districtId: {type: string, format: uuid}
+        agrarianAreaId: {type: string, format: uuid, description: Must belong to the district}
+        arpaDivisionId: {type: string, format: uuid, description: From Slice 2; must belong to the agrarian area; left out if not known}
+        waterAreaId: {type: string, format: uuid, description: Tank or scheme; left out if none}
+        tenure: {type: string, enum: [OWN, PERMIT, SHARECROPPED, LEASED_OR_ROTATED, OTHER]}
+        statedSize:
+          type: object
+          description: Size in the farmer's own terms. Never converted or used in calculations.
+          required: [value, unit]
+          properties:
+            value: {type: number, minimum: 0, exclusiveMinimum: true}
+            unit: {type: string, enum: [ACRE, HECTARE, PADDY_BUSHEL_SOWN, SEED_KG_SOWN]}
+    Field:
+      allOf:
+        - $ref: '#/components/schemas/FieldInput'
+        - type: object
+          required: [id, areaSquareMetres, version, createdAt, updatedAt]
+          properties:
+            id: {type: string, format: uuid}
+            areaSquareMetres: {type: number}
+            latestSoil:
+              description: Left out when the field has no soil record
+              allOf:
+                - $ref: '#/components/schemas/SoilRecord'
+            version: {type: integer}
+            createdAt: {type: string, format: date-time}
+            updatedAt: {type: string, format: date-time}
+    SoilRecordInput:
+      type: object
+      description: At least one of ph, nitrogen, phosphorus or potassium is required.
+      required: [testedOn, source]
+      anyOf:
+        - required: [ph]
+        - required: [nitrogen]
+        - required: [phosphorus]
+        - required: [potassium]
+      properties:
+        testedOn: {type: string, format: date, description: Not in the future}
+        source: {type: string, enum: [LABORATORY, FIELD_KIT]}
+        ph: {type: number, minimum: 3, maximum: 10}
+        nitrogen: {type: number, minimum: 0, description: mg/kg}
+        phosphorus: {type: number, minimum: 0, description: mg/kg}
+        potassium: {type: number, minimum: 0, description: mg/kg}
+    SoilRecord:
+      allOf:
+        - $ref: '#/components/schemas/SoilRecordInput'
+        - type: object
+          required: [id]
+          properties:
+            id: {type: string, format: uuid}
+    OfficerField:
+      type: object
+      description: Leaves out the owner, field name, tenure and soil on purpose. A field name can contain a person's name.
+      additionalProperties: false
+      required: [id, boundary, landType, climaticZone, waterSource, agrarianAreaId, areaSquareMetres, updatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        boundary: {$ref: '#/components/schemas/Polygon'}
+        landType: {type: string, enum: [PADDY_LAND, HIGHLAND]}
+        climaticZone: {type: string, enum: [WET, INTERMEDIATE, DRY]}
+        waterSource: {type: string, enum: [RAIN, MAJOR_SCHEME, TANK_OR_ANICUT, WELL_OR_PUMP]}
+        agrarianAreaId: {type: string, format: uuid}
+        arpaDivisionId: {type: string, format: uuid}
+        waterAreaId: {type: string, format: uuid}
+        areaSquareMetres: {type: number}
+        updatedAt: {type: string, format: date-time}
+    OfficerFieldPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/OfficerField'}}
+        nextCursor: {type: string}
+    Error:
+      type: object
+      required: [status, message, errors, timestamp]
+      properties:
+        status: {type: integer}
+        message: {type: string}
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: {type: string}
+              message: {type: string}
+        timestamp: {type: string, format: date-time}

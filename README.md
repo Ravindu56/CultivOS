@@ -18,7 +18,7 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 
 | Layer | Primary | Fallback / Dev profile | Status |
 |---|---|---|---|
-| Identity & Access | WSO2 Identity Server 7.1.0 | Keycloak 26.7.x | 🚧 Container in compose; identity-service still issues its own RS256 JWTs. Migration to WSO2 IS planned for Phase 1 |
+| Identity & Access | WSO2 Identity Server 7.1.0 | Keycloak 26.8.x (daily development, planned) | 🚧 Container in compose; identity-service still issues its own RS256 JWTs. Migration to WSO2 IS planned for Phase 1 |
 | API Gateway | WSO2 API Manager 4.5.0 | Apache APISIX / Spring Cloud Gateway | 📋 Planned (Phase 2) |
 | Integration | WSO2 Micro Integrator 4.4.0 | Apache Camel | 📋 Planned (Phase 3, CROPIX / DoA) |
 | Core services | Spring Boot (Java 21) | — | 🚧 identity-service implemented; other services are placeholders |
@@ -26,7 +26,7 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 | MLOps & serving | MLflow 3.x + Triton Inference Server | — | 📋 Planned (Phase 3) |
 | Geospatial | GeoServer + PostGIS 3.5 | QGIS Server | 🚧 PostGIS 17-3.5 in compose; GeoServer planned (Phase 2) |
 | Message broker | Apache Kafka 4.3.x (KRaft) + Strimzi | — | 🚧 Kafka 4.3.1 KRaft in compose; Strimzi planned for Kubernetes |
-| Data storage | PostgreSQL 17+ · Redis 7 · MinIO | — | ✅ Defined in `docker-compose.dev.yml` |
+| Data storage | PostgreSQL 17+ · Redis 7 · RustFS (S3) | — | ✅ Defined in `docker-compose.dev.yml` |
 | Search & analytics | OpenSearch 3.x | — | 📋 Planned (Phase 2) |
 | Observability | OpenTelemetry · Prometheus · Grafana | Jaeger | 🚧 OTel collector in compose; Prometheus and Grafana planned |
 | Mobile app | Flutter | — | 📋 Planned, in a separate repository |
@@ -80,10 +80,10 @@ docs/              Developer setup guide
 ## Quick Start
 
 ```bash
-docker compose -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.dev.yml --profile core up -d
 ```
 
-This starts PostgreSQL + PostGIS, Redis, Kafka 4.3 (KRaft), Kafka UI, MinIO, a WSO2 Identity Server 7.1.0 container, and an OpenTelemetry collector. WSO2 IS is not yet wired to any service, and compose profiles are not yet defined.
+This starts PostgreSQL + PostGIS, Redis, Kafka 4.3 (KRaft), Kafka UI and RustFS. A profile is required: without one, Compose starts nothing. The `auth` profile adds WSO2 Identity Server, which is not configured or used by any service yet, and `full` starts everything.
 
 Full guide: [docs/getting-started.md](docs/getting-started.md)
 

@@ -7,6 +7,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--cov=app --cov-report=term-missing:skip-covered --cov-fail-under=80"
 
 [tool.coverage.run]

@@ -11,7 +11,8 @@ if [ ! -x "$INSTALL_DIR/bin/mvn" ]; then
   echo "mvnw: downloading Apache Maven $MAVEN_VERSION ..."
   mkdir -p "$HOME/.m2/wrapper"
   TMP_TGZ="$HOME/.m2/wrapper/maven-$MAVEN_VERSION.tgz"
-  curl -fsSL "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$MAVEN_VERSION/apache-maven-$MAVEN_VERSION-bin.tar.gz" -o "$TMP_TGZ"
+  # Maven Central sometimes answers 429 (too many requests)
+  curl -fsSL --retry 5 --retry-max-time 120 "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/$MAVEN_VERSION/apache-maven-$MAVEN_VERSION-bin.tar.gz" -o "$TMP_TGZ"
   tar -xzf "$TMP_TGZ" -C "$HOME/.m2/wrapper"
   rm -f "$TMP_TGZ"
 fi

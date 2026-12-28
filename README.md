@@ -18,7 +18,7 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 
 | Layer | Primary | Fallback / Dev profile | Status |
 |---|---|---|---|
-| Identity & Access | WSO2 Identity Server 7.1.0 | Keycloak 26.8.x (daily development, planned) | 🚧 Container in compose; identity-service still issues its own RS256 JWTs. Migration to WSO2 IS planned for Phase 1 |
+| Identity & Access | WSO2 Identity Server 7.1.0 | Keycloak 26.8.x (daily development) | 🚧 Container in compose; identity-service still issues its own RS256 JWTs. Migration to WSO2 IS planned for Phase 1 |
 | API Gateway | WSO2 API Manager 4.5.0 | Apache APISIX / Spring Cloud Gateway | 📋 Planned (Phase 2) |
 | Integration | WSO2 Micro Integrator 4.4.0 | Apache Camel | 📋 Planned (Phase 3, CROPIX / DoA) |
 | Core services | Spring Boot (Java 21) | — | 🚧 identity-service implemented; other services are placeholders |
@@ -48,7 +48,7 @@ Specifications, API contracts and decision records live in [CultivOS-Spec](https
 | cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 📋 Planned |
 | marketplace-service | 8085 | market, payment | Spring Boot | 📋 Planned (Phase 2) |
 
-Port 8000 is reserved for the API gateway (WSO2 APIM, Phase 2). Reporting has no service until Phase 3.
+Port 8000 is a plain NGINX edge proxy, which WSO2 API Manager can replace in Phase 2. Reporting has no service until Phase 3.
 
 ---
 
@@ -80,10 +80,10 @@ docs/              Developer setup guide
 ## Quick Start
 
 ```bash
-docker compose -f docker-compose.dev.yml --profile core up -d
+docker compose -f docker-compose.dev.yml --profile core --profile keycloak up -d
 ```
 
-This starts PostgreSQL + PostGIS, Redis, Kafka 4.3 (KRaft), Kafka UI and RustFS. A profile is required: without one, Compose starts nothing. The `auth` profile adds WSO2 Identity Server, which is not configured or used by any service yet, and `full` starts everything.
+This starts PostgreSQL + PostGIS, Redis, Kafka 4.3 (KRaft), Kafka UI, RustFS, the edge proxy on port 8000 and Keycloak on port 8180. A profile is required: without one, Compose starts nothing. The `auth` profile adds WSO2 Identity Server, which is not configured or used by any service yet, and `full` starts everything except Keycloak and the test issuer.
 
 Full guide: [docs/getting-started.md](docs/getting-started.md)
 

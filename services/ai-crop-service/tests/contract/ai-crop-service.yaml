@@ -1,0 +1,150 @@
+# Copy of api/ai-crop-service.yaml in CultivOS-Spec at commit 1868f7c. Do not edit here; copy it again after a change.
+openapi: 3.0.3
+info:
+  title: CultivOS ai-crop-service
+  version: 1.0.0
+  description: Rule-based crop recommendations. A farmer gets 404 for fields they do not own.
+servers:
+  - url: http://localhost:8083/api/v1
+security:
+  - bearer: []
+paths:
+  /recommendations:
+    post:
+      operationId: createRecommendation
+      summary: Recommend crops for a field and season
+      description: Reads the field and crop history from their services with the caller's token.
+      parameters:
+        - $ref: '#/components/parameters/Language'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fieldId, season, seasonYear]
+              properties:
+                fieldId: {type: string, format: uuid}
+                season: {$ref: '#/components/schemas/Season'}
+                seasonYear: {type: integer, minimum: 2026, description: Year the season starts}
+      responses:
+        '201':
+          description: The recommendation. The crop list is empty if nothing suits.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Recommendation'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503':
+          description: A service it depends on is unavailable
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+    get:
+      operationId: listRecommendations
+      summary: List past recommendations for a field, newest first
+      parameters:
+        - $ref: '#/components/parameters/Language'
+        - {name: fieldId, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+        - {name: size, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+      responses:
+        '200':
+          description: One page of recommendations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                properties:
+                  items:
+                    type: array
+                    items: {$ref: '#/components/schemas/Recommendation'}
+                  total: {type: integer}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    Language:
+      name: Accept-Language
+      in: header
+      description: Language of names, reasons and advice
+      schema: {type: string, enum: [en, si, ta], default: en}
+  responses:
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Season: {type: string, enum: [MAHA, YALA]}
+    Message:
+      type: object
+      required: [code, text]
+      properties:
+        code: {type: string, example: PH_IN_RANGE}
+        text: {type: string}
+    Recommendation:
+      type: object
+      required: [id, fieldId, season, seasonYear, engine, missingInputs, crops, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        fieldId: {type: string, format: uuid}
+        season: {$ref: '#/components/schemas/Season'}
+        seasonYear: {type: integer}
+        engine:
+          type: object
+          required: [type, version, testData]
+          properties:
+            type: {type: string, enum: [RULES]}
+            version: {type: string, example: 1.0.0}
+            testData: {type: boolean, description: True when the rules are invented}
+        missingInputs:
+          type: array
+          items: {type: string, enum: [PH, NITROGEN, PHOSPHORUS, POTASSIUM, CROP_HISTORY]}
+        crops:
+          type: array
+          items: {$ref: '#/components/schemas/CropResult'}
+        createdAt: {type: string, format: date-time}
+    CropResult:
+      type: object
+      required: [crop, name, rank, suitability, reasons, advice, sources]
+      properties:
+        crop:
+          type: string
+          enum: [PADDY, MAIZE, GREEN_GRAM, COWPEA, GROUNDNUT, CHILLI, BIG_ONION, TOMATO, SESAME]
+        name: {type: string}
+        rank: {type: integer, minimum: 1}
+        suitability: {type: string, enum: [HIGH, MEDIUM, LOW]}
+        reasons:
+          type: array
+          minItems: 1
+          items: {$ref: '#/components/schemas/Message'}
+        advice:
+          type: array
+          items: {$ref: '#/components/schemas/Message'}
+        sources:
+          type: array
+          description: Knowledge base claim IDs
+          minItems: 1
+          items: {type: string, pattern: '^C-[0-9]{3,}$'}
+    Error:
+      type: object
+      required: [status, message, errors, timestamp]
+      properties:
+        status: {type: integer}
+        message: {type: string}
+        errors:
+          type: array
+          items:
+            type: object
+            required: [field, message]
+            properties:
+              field: {type: string}
+              message: {type: string}
+        timestamp: {type: string, format: date-time}

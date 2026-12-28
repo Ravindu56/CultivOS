@@ -1,0 +1,172 @@
+{
+  "version": "TEST-1",
+  "testData": true,
+  "crops": [
+    {
+      "code": "PADDY",
+      "names": {"en": "Paddy", "si": "වී", "ta": "நெல்"},
+      "landTypes": ["PADDY_LAND"],
+      "zones": ["WET", "INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 5, "max": 7},
+      "nutrients": {"nitrogen": {"lowBelow": 20}, "phosphorus": {"lowBelow": 10}, "potassium": {"lowBelow": 80}},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "nutrients": "C-904"
+      }
+    },
+    {
+      "code": "MAIZE",
+      "names": {"en": "Maize", "si": "බඩ ඉරිඟු", "ta": "சோளம்"},
+      "landTypes": ["HIGHLAND"],
+      "zones": ["INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 5.5, "max": 7.5},
+      "rotation": {"avoidAfter": ["MAIZE"], "seasons": 1},
+      "nutrients": {"nitrogen": {"lowBelow": 20}},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903",
+        "nutrients": "C-904"
+      }
+    },
+    {
+      "code": "GREEN_GRAM",
+      "names": {"en": "Green gram", "si": "මුං ඇට", "ta": "பாசிப்பயறு"},
+      "landTypes": ["PADDY_LAND", "HIGHLAND"],
+      "zones": ["INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 6, "max": 7.5},
+      "rotation": {"avoidAfter": ["GREEN_GRAM", "COWPEA"], "seasons": 1},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903"
+      }
+    },
+    {
+      "code": "COWPEA",
+      "names": {"en": "Cowpea", "si": "කව්පි", "ta": "கௌபி"},
+      "landTypes": ["PADDY_LAND", "HIGHLAND"],
+      "zones": ["INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 5.5, "max": 7},
+      "rotation": {"avoidAfter": ["GREEN_GRAM", "COWPEA"], "seasons": 1},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903"
+      }
+    },
+    {
+      "code": "GROUNDNUT",
+      "names": {"en": "Groundnut", "si": "රටකජු", "ta": "நிலக்கடலை"},
+      "landTypes": ["HIGHLAND"],
+      "zones": ["INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "WELL_OR_PUMP"],
+      "ph": {"min": 5.5, "max": 7},
+      "rotation": {"avoidAfter": ["GROUNDNUT"], "seasons": 2},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903"
+      }
+    },
+    {
+      "code": "CHILLI",
+      "names": {"en": "Chilli", "si": "මිරිස්", "ta": "மிளகாய்"},
+      "landTypes": ["PADDY_LAND", "HIGHLAND"],
+      "zones": ["INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 5.5, "max": 7},
+      "rotation": {"avoidAfter": ["CHILLI", "TOMATO"], "seasons": 2},
+      "nutrients": {"potassium": {"lowBelow": 80}},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903",
+        "nutrients": "C-904"
+      }
+    },
+    {
+      "code": "BIG_ONION",
+      "names": {"en": "Big onion", "si": "ලොකු ලූනු", "ta": "பெரிய வெங்காயம்"},
+      "landTypes": ["PADDY_LAND", "HIGHLAND"],
+      "zones": ["DRY"],
+      "seasons": ["YALA"],
+      "waterSources": ["MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "ph": {"min": 6, "max": 7.5},
+      "rotation": {"avoidAfter": ["BIG_ONION"], "seasons": 1},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903"
+      }
+    },
+    {
+      "code": "TOMATO",
+      "names": {"en": "Tomato", "si": "තක්කාලි", "ta": "தக்காளி"},
+      "landTypes": ["HIGHLAND"],
+      "zones": ["WET", "INTERMEDIATE", "DRY"],
+      "seasons": ["MAHA", "YALA"],
+      "waterSources": ["RAIN", "MAJOR_SCHEME", "TANK_OR_ANICUT", "WELL_OR_PUMP"],
+      "rotation": {"avoidAfter": ["CHILLI", "TOMATO"], "seasons": 2},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "rotation": "C-903"
+      }
+    },
+    {
+      "code": "SESAME",
+      "names": {"en": "Sesame", "si": "තල", "ta": "எள்"},
+      "landTypes": ["HIGHLAND"],
+      "zones": ["DRY"],
+      "seasons": ["YALA"],
+      "waterSources": ["RAIN", "WELL_OR_PUMP"],
+      "ph": {"min": 5.5, "max": 7.5},
+      "rotation": {"avoidAfter": ["SESAME"], "seasons": 1},
+      "nutrients": {"nitrogen": {"lowBelow": 20}},
+      "claims": {
+        "landTypes": "C-901",
+        "zones": "C-901",
+        "seasons": "C-901",
+        "waterSources": "C-901",
+        "ph": "C-902",
+        "rotation": "C-903",
+        "nutrients": "C-904"
+      }
+    }
+  ]
+}

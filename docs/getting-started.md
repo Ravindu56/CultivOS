@@ -3,7 +3,7 @@
 ## Prerequisites
 
 - Java 21 (Temurin recommended)
-- Python 3.11+
+- Python 3.12+
 - Docker Engine + Compose v2
 - Node.js 20+
 - Git + GitHub CLI (`gh`)
@@ -127,7 +127,20 @@ Planting totals are calculated once a day at 02:00 Sri Lanka time, or soon after
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=run-totals
 ```
 
-identity-service starts the same way from `services/identity-service`, but still needs its own signing keys until #31.
+ai-crop-service is written in Python:
+
+```bash
+cd services/ai-crop-service
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+ALLOW_TEST_RULES=true .venv/bin/python -m app
+```
+
+No crop has confirmed facts yet, so the only rule file is `rules/test-rules.json`. Its values are invented. The service refuses to start with it unless `ALLOW_TEST_RULES=true`. Never use this setting where real farmers sign in.
+
+It reads the field from field-service and the crop history from cultivation-service. If either is not running, a new recommendation returns 503. Run its tests, which need Docker, with `.venv/bin/pytest`.
+
+identity-service starts the same way as field-service from `services/identity-service`, but still needs its own signing keys until #31.
 
 ## Service Ports
 

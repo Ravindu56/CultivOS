@@ -22,7 +22,7 @@ CultivOS is a cloud-native, microservice-based agricultural operating system for
 | API Gateway | WSO2 API Manager 4.5.0 | Apache APISIX / Spring Cloud Gateway | 📋 Planned (Phase 2) |
 | Integration | WSO2 Micro Integrator 4.4.0 | Apache Camel | 📋 Planned (Phase 3, CROPIX / DoA) |
 | Core services | Spring Boot (Java 21) | — | 🚧 identity-service implemented; other services are placeholders |
-| AI service | Python 3.11 · FastAPI · Scikit-learn / TensorFlow | — | 🚧 Dependency manifests and CI only |
+| AI service | Python 3.12 · FastAPI | — | ✅ Rule-based crop recommendations with test rules |
 | MLOps & serving | MLflow 3.x + Triton Inference Server | — | 📋 Planned (Phase 3) |
 | Geospatial | GeoServer + PostGIS 3.5 | QGIS Server | 🚧 PostGIS 17-3.5 in compose; GeoServer planned (Phase 2) |
 | Message broker | Apache Kafka 4.3.x (KRaft) + Strimzi | — | 🚧 Kafka 4.3.1 KRaft in compose; Strimzi planned for Kubernetes |
@@ -44,7 +44,7 @@ Specifications, API contracts and decision records live in [CultivOS-Spec](https
 |---|---|---|---|---|
 | identity-service | 8081 | identity, profile, admin | Spring Boot | 🚧 Register, login, refresh, JWT filter, RBAC, Flyway with 8 role seeds. Moving to WSO2 IS |
 | field-service | 8082 | registry, gis | Spring Boot + PostGIS | 🚧 Fields, soil records, reference areas and field events. Officer view comes in Slice 2 |
-| ai-crop-service | 8083 | recommendation | Python FastAPI | 🚧 Scaffold |
+| ai-crop-service | 8083 | recommendation | Python FastAPI | ✅ Recommendations with reasons, in English, Sinhala and Tamil |
 | cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 🚧 Crop history, planting plans and planting totals. Officer estimates and kanna decisions come in Slice 2 |
 | marketplace-service | 8085 | market, payment | Spring Boot | 📋 Planned (Phase 2) |
 

@@ -3,9 +3,12 @@ package com.cultivos.field.registry;
 import com.cultivos.field.common.ConflictException;
 import com.cultivos.field.common.InvalidInputException;
 import com.cultivos.field.common.NotFoundException;
+import com.cultivos.field.events.Outbox;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -22,12 +25,19 @@ class FieldService {
     record Page(List<Field> items, long total) {
     }
 
+    private static final ZoneId SRI_LANKA = ZoneId.of("Asia/Colombo");
+    private static final LocalDate EARLIEST_SOIL_TEST = LocalDate.of(1950, 1, 1);
+
     private final FieldRepository fields;
     private final AreaRepository areas;
+    private final SoilRepository soil;
+    private final Outbox outbox;
 
-    FieldService(FieldRepository fields, AreaRepository areas) {
+    FieldService(FieldRepository fields, AreaRepository areas, SoilRepository soil, Outbox outbox) {
         this.fields = fields;
         this.areas = areas;
+        this.soil = soil;
+        this.outbox = outbox;
     }
 
     /** Safe to repeat: the same request returns the field that was already saved. */
@@ -40,12 +50,15 @@ class FieldService {
         Field field = fields.find(id, ownerId)
                 .filter(saved -> created || saved.details().equals(details))
                 .orElseThrow(() -> new ConflictException("This ID is already used for a different field"));
+        if (created) {
+            publish(FieldEvent.Changed.of(ownerId, field));
+        }
         return new Saved(field, created);
     }
 
     @Transactional
     Field update(UUID ownerId, UUID id, int version, FieldDetails details) {
-        Field current = get(ownerId, id);
+        Field current = lock(ownerId, id);
         double area = checkBoundary(details.boundary());
         checkAreas(details, current.details());
         boolean updated = fields.update(id, ownerId, version, details, area);
@@ -54,7 +67,33 @@ class FieldService {
         if (!updated && !latest.details().equals(details)) {
             throw new ConflictException("The field changed after it was read. Load it again");
         }
+        if (updated && placeChanged(current.details(), details)) {
+            publish(FieldEvent.Changed.of(ownerId, latest));
+        }
         return latest;
+    }
+
+    /** Soil records go with the field. Other services remove what they hold when they get the event. */
+    @Transactional
+    void delete(UUID ownerId, UUID id) {
+        Field field = lock(ownerId, id);
+        fields.delete(id);
+        publish(FieldEvent.Deleted.of(field));
+    }
+
+    @Transactional
+    SoilRecord addSoilRecord(UUID ownerId, UUID fieldId, SoilDetails details) {
+        lock(ownerId, fieldId);
+        if (!details.hasAnyValue()) {
+            throw new InvalidInputException("ph", "Enter at least one of pH, nitrogen, phosphorus or potassium");
+        }
+        if (details.testedOn().isAfter(LocalDate.now(SRI_LANKA))) {
+            throw new InvalidInputException("testedOn", "The test date is in the future");
+        }
+        if (details.testedOn().isBefore(EARLIEST_SOIL_TEST)) {
+            throw new InvalidInputException("testedOn", "Check the year of the test");
+        }
+        return soil.insert(fieldId, details);
     }
 
     Field get(UUID ownerId, UUID id) {
@@ -63,6 +102,22 @@ class FieldService {
 
     Page list(UUID ownerId, int page, int size) {
         return new Page(fields.list(ownerId, page, size), fields.count(ownerId));
+    }
+
+    private Field lock(UUID ownerId, UUID id) {
+        return fields.findAndLock(id, ownerId).orElseThrow(NotFoundException::new);
+    }
+
+    private void publish(FieldEvent event) {
+        outbox.add(event.eventId(), event.topic(), event.fieldId().toString(), event);
+    }
+
+    /** Other services only need to know about the boundary and the areas, not about a new name. */
+    private static boolean placeChanged(FieldDetails before, FieldDetails after) {
+        return !before.boundary().equals(after.boundary())
+                || !before.districtId().equals(after.districtId())
+                || !before.agrarianAreaId().equals(after.agrarianAreaId())
+                || !Objects.equals(before.waterAreaId(), after.waterAreaId());
     }
 
     private double checkBoundary(Polygon boundary) {

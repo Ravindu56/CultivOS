@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -27,9 +28,17 @@ class FieldRepository {
     }
 
     private static final String COLUMNS = """
-            id, name, ST_AsGeoJSON(boundary, 15) AS boundary, area_square_metres, land_type, climatic_zone,
+            field.id, name, ST_AsGeoJSON(boundary, 15) AS boundary, area_square_metres, land_type, climatic_zone,
             water_source, district_id, agrarian_area_id, water_area_id, tenure, stated_size_value,
-            stated_size_unit, version, created_at, updated_at
+            stated_size_unit, version, created_at, updated_at, soil.*
+            """;
+
+    /** The newest soil record by test date. */
+    private static final String FROM = """
+             FROM registry.field LEFT JOIN LATERAL (
+                SELECT id AS soil_id, tested_on, source, ph, nitrogen, phosphorus, potassium
+                FROM registry.soil_record WHERE field_id = field.id
+                ORDER BY tested_on DESC, created_at DESC LIMIT 1) AS soil ON true
             """;
 
     private final JdbcClient jdbc;
@@ -79,14 +88,26 @@ class FieldRepository {
     }
 
     Optional<Field> find(UUID id, UUID ownerId) {
-        return jdbc.sql("SELECT " + COLUMNS + " FROM registry.field WHERE id = :id AND owner_id = :ownerId")
+        return jdbc.sql("SELECT " + COLUMNS + FROM + " WHERE field.id = :id AND owner_id = :ownerId")
                 .param("id", id).param("ownerId", ownerId).query(this::map).optional();
     }
 
+    /** Other changes to this field wait until the transaction ends. */
+    Optional<Field> findAndLock(UUID id, UUID ownerId) {
+        // Lock first and read second, so the values read are the latest.
+        jdbc.sql("SELECT id FROM registry.field WHERE id = :id AND owner_id = :ownerId FOR UPDATE")
+                .param("id", id).param("ownerId", ownerId).query(UUID.class).optional();
+        return find(id, ownerId);
+    }
+
+    void delete(UUID id) {
+        jdbc.sql("DELETE FROM registry.field WHERE id = ?").param(id).update();
+    }
+
     List<Field> list(UUID ownerId, int page, int size) {
-        return jdbc.sql("SELECT " + COLUMNS + """
-                         FROM registry.field WHERE owner_id = :ownerId
-                        ORDER BY created_at DESC, id LIMIT :size OFFSET :offset
+        return jdbc.sql("SELECT " + COLUMNS + FROM + """
+                         WHERE owner_id = :ownerId
+                        ORDER BY created_at DESC, field.id LIMIT :size OFFSET :offset
                         """)
                 .param("ownerId", ownerId).param("size", size).param("offset", (long) page * size)
                 .query(this::map).list();
@@ -121,9 +142,16 @@ class FieldRepository {
                 row.getObject("agrarian_area_id", UUID.class), row.getObject("water_area_id", UUID.class),
                 tenure == null ? null : Tenure.valueOf(tenure),
                 unit == null ? null : new StatedSize(row.getBigDecimal("stated_size_value"), SizeUnit.valueOf(unit)));
-        return new Field(row.getObject("id", UUID.class), details, row.getDouble("area_square_metres"),
+        return new Field(row.getObject("id", UUID.class), details, row.getDouble("area_square_metres"), soil(row),
                 row.getInt("version"), row.getObject("created_at", OffsetDateTime.class).toInstant(),
                 row.getObject("updated_at", OffsetDateTime.class).toInstant());
+    }
+
+    private static SoilRecord soil(ResultSet row) throws SQLException {
+        UUID id = row.getObject("soil_id", UUID.class);
+        return id == null ? null : new SoilRecord(id, new SoilDetails(row.getObject("tested_on", LocalDate.class),
+                SoilDetails.Source.valueOf(row.getString("source")), row.getBigDecimal("ph"),
+                row.getBigDecimal("nitrogen"), row.getBigDecimal("phosphorus"), row.getBigDecimal("potassium")));
     }
 
     private String write(Polygon boundary) {

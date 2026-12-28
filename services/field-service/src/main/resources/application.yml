@@ -17,6 +17,15 @@ spring:
   flyway:
     default-schema: registry
 
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties: # Give up quickly when Kafka is down. Events stay in the outbox.
+        max.block.ms: 3000
+        request.timeout.ms: 3000
+        delivery.timeout.ms: 5000
+
   security:
     oauth2:
       resourceserver:

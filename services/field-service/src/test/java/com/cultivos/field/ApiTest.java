@@ -18,10 +18,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.utility.DockerImageName;
 
 import java.util.UUID;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -48,8 +51,10 @@ abstract class ApiTest {
             // The validator applies this rule to each part of an allOf separately, so it refuses every field.
             .withLevelResolver(LevelResolverFactory.withAdditionalPropertiesIgnored()).build();
 
+    static final KafkaContainer KAFKA = new KafkaContainer("apache/kafka:4.3.1");
+
     static {
-        POSTGIS.start();
+        Startables.deepStart(POSTGIS, KAFKA).join();
     }
 
     @DynamicPropertySource
@@ -57,6 +62,7 @@ abstract class ApiTest {
         registry.add("DB_URL", POSTGIS::getJdbcUrl);
         registry.add("DB_USERNAME", POSTGIS::getUsername);
         registry.add("DB_PASSWORD", POSTGIS::getPassword);
+        registry.add("KAFKA_BOOTSTRAP", KAFKA::getBootstrapServers);
         registry.add("JWT_ISSUER", () -> TestIssuer.ISSUER);
         registry.add("JWT_KEYS_URL", TestIssuer::keysUrl);
     }
@@ -86,6 +92,14 @@ abstract class ApiTest {
 
     ResultActions update(UUID user, String id, JsonNode field) throws Exception {
         return send(user, put("/api/v1/fields/{id}", id), field);
+    }
+
+    ResultActions remove(UUID user, String id) throws Exception {
+        return call(TestIssuer.farmer(user), delete("/api/v1/fields/{id}", id));
+    }
+
+    ResultActions addSoil(UUID user, String fieldId, String soil) throws Exception {
+        return send(user, post("/api/v1/fields/{id}/soil-records", fieldId), json.readTree(soil));
     }
 
     ResultActions read(UUID user, String path) throws Exception {

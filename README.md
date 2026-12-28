@@ -43,7 +43,7 @@ Specifications, API contracts and decision records live in [CultivOS-Spec](https
 | Service | Port | Modules | Stack | Status |
 |---|---|---|---|---|
 | identity-service | 8081 | identity, profile, admin | Spring Boot | 🚧 Register, login, refresh, JWT filter, RBAC, Flyway with 8 role seeds. Moving to WSO2 IS |
-| field-service | 8082 | registry, gis | Spring Boot + PostGIS | 📋 Planned |
+| field-service | 8082 | registry, gis | Spring Boot + PostGIS | 🚧 Add, list, read and change fields; reference areas. Soil records, deletion and events are next |
 | ai-crop-service | 8083 | recommendation | Python FastAPI | 🚧 Scaffold |
 | cultivation-service | 8084 | cultivation, notification, resource | Spring Boot | 📋 Planned |
 | marketplace-service | 8085 | market, payment | Spring Boot | 📋 Planned (Phase 2) |

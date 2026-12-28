@@ -64,6 +64,13 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
+      # The cache above does not include Maven itself, which mvnw would download on every run
+      - name: Cache Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles(format('services/{0}/mvnw', matrix.service)) }}
+
       - name: Build & test
         run: |
           if [ -f pom.xml ]; then

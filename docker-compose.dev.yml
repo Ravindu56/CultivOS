@@ -2,12 +2,14 @@
 # Epic #21 baseline: Kafka 4.3 KRaft (no Zookeeper), WSO2 IS 7.1.0, RustFS (S3), OpenTelemetry
 #
 # Profiles:
-#   core  - postgres, redis, kafka, kafka-ui, rustfs
-#   auth  - wso2is (combine with core)
-#   full  - everything, including otel-collector
+#   core      - postgres, redis, kafka, kafka-ui, rustfs, edge
+#   keycloak  - Keycloak, the daily sign-in provider (combine with core)
+#   auth      - wso2is, for sign-in work and release checks (combine with core)
+#   test      - test-issuer, which signs any token for automated tests
+#   full      - core, wso2is and otel-collector
 #
 # Usage:
-#   docker compose -f docker-compose.dev.yml --profile core up -d
+#   docker compose -f docker-compose.dev.yml --profile core --profile keycloak up -d
 #   docker compose -f docker-compose.dev.yml --profile core --profile auth up -d
 #   docker compose -f docker-compose.dev.yml --profile full up -d
 # Reset: docker compose -f docker-compose.dev.yml --profile full down -v
@@ -127,6 +129,57 @@ services:
       retries: 5
       start_period: 20s
 
+  # One address for the app: http://localhost:8000. Services run on the host.
+  edge:
+    image: nginx:1.27.5-alpine
+    container_name: cultivos-edge
+    profiles: ["core", "full"]
+    network_mode: host   # Linux; Docker Desktop needs host networking turned on in its settings
+    volumes:
+      - ./infra/edge/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./infra/edge/limits.js:/etc/nginx/njs/limits.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/healthz || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # Imports the realm only when its volume is empty. Development passwords only.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    container_name: cultivos-keycloak
+    profiles: ["keycloak"]
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://localhost:8180
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - keycloakdata:/opt/keycloak/data
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  test-issuer:
+    build: ./infra/test-issuer
+    image: cultivos-test-issuer:dev
+    container_name: cultivos-test-issuer
+    profiles: ["test"]
+    ports:
+      - "127.0.0.1:8190:8190"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8190/jwks')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
   wso2is:
     image: wso2/wso2is:7.1.0
     container_name: cultivos-wso2is
@@ -160,3 +213,4 @@ volumes:
   kafkadata:
   rustfsdata:
   isdata:
+  keycloakdata:

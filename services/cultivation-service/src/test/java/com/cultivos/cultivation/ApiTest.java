@@ -62,6 +62,7 @@ abstract class ApiTest {
         registry.add("KAFKA_BOOTSTRAP", KAFKA::getBootstrapServers);
         registry.add("JWT_ISSUER", () -> TestIssuer.ISSUER);
         registry.add("JWT_KEYS_URL", TestIssuer::keysUrl);
+        registry.add("totals.scheduled", () -> false); // Tests run the job themselves.
         registry.add("FIELD_SERVICE_URL", FieldServiceStub::url);
     }
 

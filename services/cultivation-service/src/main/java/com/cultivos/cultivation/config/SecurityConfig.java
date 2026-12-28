@@ -3,6 +3,7 @@ package com.cultivos.cultivation.config;
 import com.cultivos.cultivation.common.ApiError;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.MediaType;
@@ -26,6 +27,7 @@ import java.util.UUID;
  * Roles are not needed: everything here belongs to the owner of a field, and only farmers have fields.
  */
 @Configuration
+@ConditionalOnWebApplication
 public class SecurityConfig {
 
     /** The CultivOS user ID. Never use the token's {@code sub}, which belongs to the identity provider. */

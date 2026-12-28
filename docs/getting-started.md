@@ -111,7 +111,9 @@ field-service creates its tables and loads invented areas when it starts. Put an
 curl -s "http://localhost:8000/api/v1/areas?type=DISTRICT" -H "Authorization: Bearer $TOKEN"
 ```
 
-Its tests start their own PostGIS container, so they need Docker but not the development stack:
+It saves events in an outbox table and sends them to Kafka about once a second. If Kafka is not running, requests still work and the events wait. To see them, open the topics `field.changed` and `field.deleted` in Kafka UI at `http://localhost:8080`.
+
+Its tests start their own PostGIS and Kafka containers, so they need Docker but not the development stack:
 
 ```bash
 ./mvnw verify

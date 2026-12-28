@@ -18,12 +18,12 @@ docker compose -f docker-compose.dev.yml up -d
 ```
 
 Starts:
-- PostgreSQL 16 + PostGIS on `5432` (user `cultivos`, password `cultivos_dev`)
+- PostgreSQL 17 + PostGIS on `5432` (user `cultivos`, password `cultivos_dev`)
 - Redis 7 on `6379`
 - Kafka on `9092`
 - Kafka UI on http://localhost:8080
 
-On first boot, `infra/db/init/01-create-databases.sql` creates one database per microservice (database-per-service pattern).
+On first boot, `infra/db/init/01-create-databases.sql` creates one database per service.
 
 ### 2. Verify infrastructure
 
@@ -43,29 +43,13 @@ cd services/identity-service
 
 | Service | Port |
 |---|---|
-| api-gateway | 8000 |
 | identity-service | 8081 |
-| field-registry-service | 8082 |
+| field-service | 8082 |
 | ai-crop-service | 8083 |
 | cultivation-service | 8084 |
-| resource-service | 8085 |
-| marketplace-service | 8086 |
-| notification-service | 8087 |
-| payment-service | 8088 |
-| gis-service | 8089 |
-| reporting-service | 8090 |
-| user-profile-service | 8091 |
-| admin-service | 8092 |
+| marketplace-service | 8085 |
 
-## Core Kafka Topics
-
-| Topic | Producer | Consumers |
-|---|---|---|
-| `user.registered` | identity-service | notification-service |
-| `field.registered` | field-registry-service | ai-crop-service |
-| `crop.recommended` | ai-crop-service | cultivation-service |
-| `order.placed` | marketplace-service | payment-service, notification-service |
-| `payment.completed` | payment-service | marketplace-service, notification-service |
+Kafka topics and service requirements are in [CultivOS-Spec](https://github.com/Ravindu56/CultivOS-Spec).
 
 ## Branch Naming
 

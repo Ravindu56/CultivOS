@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Invented farmers, fields and plans for demonstrations and tests. How to use it: docs/getting-started.md
+#
+# It writes directly to the databases of field-service and cultivation-service. Only this command may do that. The
+# reason is in product/demo-data.md of CultivOS-Spec.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+# in_db <field|cultivation> <script>... runs the scripts in one transaction. The address is fixed, so no setting can
+# point this command at a database on another computer.
+in_db() {
+  local database="cultivos_$1"
+  shift
+  psql "postgresql://cultivos:cultivos_dev@localhost:5432/$database?hostaddr=127.0.0.1" --no-psqlrc --quiet \
+    --tuples-only --no-align --set ON_ERROR_STOP=1 --set VERBOSITY=terse --single-transaction "${@/#/--file=$here/}"
+}
+
+refuse_other_farmers() {
+  in_db field field-service/guard.sql
+  in_db cultivation cultivation-service/guard.sql
+}
+
+load_plans() {
+  in_db cultivation cultivation-service/remove.sql farmers.sql cultivation-service/load.sql
+}
+
+run_totals() {
+  echo "Calculating the planting totals ..."
+  local log
+  log=$(cd "$here/../../services/cultivation-service" &&
+    ./mvnw --batch-mode spring-boot:run -Dspring-boot.run.arguments=run-totals 2>&1) || {
+    echo "$log" >&2
+    return 1
+  }
+}
+
+# Prints one line for each situation. Fails when one of them is wrong.
+compare() {
+  local lines
+  lines=$(in_db cultivation cultivation-service/check.sql)
+  echo "$lines"
+  ! grep --quiet '^WRONG' <<< "$lines"
+}
+
+load() {
+  refuse_other_farmers
+  in_db field field-service/remove.sql farmers.sql field-service/load.sql
+  load_plans
+  run_totals
+  echo "Loaded 120 farmers with 160 fields."
+}
+
+check() {
+  refuse_other_farmers
+  compare
+  trap 'load_plans && run_totals' EXIT # Takes the fifth farmer away again, also after a failure.
+  in_db cultivation cultivation-service/fifth-farmer.sql
+  run_totals
+  compare
+}
+
+remove() {
+  in_db field field-service/remove.sql
+  in_db cultivation cultivation-service/remove.sql
+  run_totals
+  echo "Removed the demo data."
+}
+
+case "${1:-}" in
+  load | check | remove) "$1" ;;
+  *)
+    echo "Usage: $0 load | check | remove" >&2
+    exit 2
+    ;;
+esac

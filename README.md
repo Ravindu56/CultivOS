@@ -71,6 +71,7 @@ infra/db           PostgreSQL init scripts
 infra/otel         OpenTelemetry collector config
 infra/helm         Helm charts (placeholder)
 infra/k8s          Kubernetes manifests (placeholder)
+tools/demo-data    Invented farmers, fields and plans for demonstrations and tests
 docs/              Developer setup guide
 .github/           CI workflows, issue & PR templates
 ```

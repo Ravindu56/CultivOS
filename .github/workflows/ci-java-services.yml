@@ -34,9 +34,11 @@ jobs:
               - '.github/workflows/ci-java-services.yml'
             field-service:
               - 'services/field-service/**'
+              - 'tools/demo-data/**'
               - '.github/workflows/ci-java-services.yml'
             cultivation-service:
               - 'services/cultivation-service/**'
+              - 'tools/demo-data/**'
               - '.github/workflows/ci-java-services.yml'
             marketplace-service:
               - 'services/marketplace-service/**'

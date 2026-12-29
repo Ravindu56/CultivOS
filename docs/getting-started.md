@@ -142,6 +142,20 @@ It reads the field from field-service and the crop history from cultivation-serv
 
 identity-service starts the same way as field-service from `services/identity-service`, but still needs its own signing keys until #31.
 
+### 4. Load demo data
+
+Without farmers and plans, almost every planting total says "Too few to show". This command adds 120 invented farmers with 160 fields and their plans. It needs `psql`, and tables that field-service and cultivation-service create when they start for the first time.
+
+```bash
+tools/demo-data/demo-data load     # run it again to start over
+tools/demo-data/demo-data check    # confirms that the totals show every situation of the demo
+tools/demo-data/demo-data remove   # deletes the demo data and nothing else
+```
+
+It works on `localhost` only. `load` and `check` stop if a database has fields of anyone but the demo farmers and the test users.
+
+The test farmer `+94700000001` starts without fields, because the demonstration begins with drawing one. Delete that field before the next demonstration and run `load` again. The situations and a five-minute script are in [Demo data](https://github.com/Ravindu56/CultivOS-Spec/blob/main/product/demo-data.md).
+
 ## Service Ports
 
 | Service | Port |
